@@ -3,6 +3,7 @@ package com.saveup.api.transaction.service;
 import com.saveup.api.category.entity.Categories;
 import com.saveup.api.category.repository.CategoriesRepository;
 import com.saveup.api.shared.exception.ResourceNotFoundException;
+import com.saveup.api.transaction.dto.FinancialSummaryResponse;
 import com.saveup.api.transaction.dto.ReportCategoriesResponse;
 import com.saveup.api.transaction.dto.TransactionResponse;
 import com.saveup.api.transaction.entity.Transaction;
@@ -135,6 +136,39 @@ public class TransactionService {
         return transactionRepository.findSummaryTransactionsByType(
                 walletId,
                 type,
+                start,
+                end
+        );
+    }
+
+    public FinancialSummaryResponse getFinancialSummary(
+            Long walletId,
+            String email,
+            LocalDate dtStart,
+            LocalDate dtEnd
+    ) {
+        walletRepository.findByIdAndUser_Email(walletId, email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Wallet not found: " + walletId
+                        )
+                );
+
+        ZoneId zone = ZoneId.of("America/Sao_Paulo");
+
+        Instant start = dtStart
+                .atStartOfDay(zone)
+                .toInstant();
+
+        Instant end = dtEnd
+                .plusDays(1)
+                .atStartOfDay(zone)
+                .toInstant();
+
+        return transactionRepository.findFinancialSummary(
+                walletId,
+                Transaction.TransactionType.DEPOSIT,
+                Transaction.TransactionType.WITHDRAWAL,
                 start,
                 end
         );

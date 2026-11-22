@@ -1,5 +1,6 @@
 package com.saveup.api.transaction.repository;
 
+import com.saveup.api.transaction.dto.FinancialSummaryResponse;
 import com.saveup.api.transaction.dto.ReportCategoriesResponse;
 import com.saveup.api.transaction.entity.Transaction;
 import org.springframework.data.domain.Page;
@@ -43,6 +44,46 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     List<ReportCategoriesResponse> findSummaryTransactionsByType(
             @Param("walletId") Long walletId,
             @Param("type") Transaction.TransactionType type,
+            @Param("dtStart") Instant dtStart,
+            @Param("dtEnd") Instant dtEnd
+    );
+
+
+    @Query("""
+    SELECT new com.saveup.api.transaction.dto.FinancialSummaryResponse(
+        COALESCE(SUM(
+            CASE
+                WHEN tr.type = :depositType
+                THEN tr.amount
+                ELSE 0
+            END
+        ), 0),
+
+        COALESCE(SUM(
+            CASE
+                WHEN tr.type = :withdrawalType
+                THEN tr.amount
+                ELSE 0
+            END
+        ), 0),
+
+        COALESCE(SUM(
+            CASE
+                WHEN tr.type = :depositType
+                THEN tr.amount
+                ELSE -tr.amount
+            END
+        ), 0)
+    )
+    FROM Transaction tr
+    WHERE tr.wallet.id = :walletId
+      AND tr.createdAt >= :dtStart
+      AND tr.createdAt < :dtEnd
+    """)
+    FinancialSummaryResponse findFinancialSummary(
+            @Param("walletId") Long walletId,
+            @Param("depositType") Transaction.TransactionType depositType,
+            @Param("withdrawalType") Transaction.TransactionType withdrawalType,
             @Param("dtStart") Instant dtStart,
             @Param("dtEnd") Instant dtEnd
     );

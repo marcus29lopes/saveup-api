@@ -1,5 +1,6 @@
 package com.saveup.api.transaction.controller;
 
+import com.saveup.api.transaction.dto.FinancialSummaryResponse;
 import com.saveup.api.transaction.dto.ReportCategoriesResponse;
 import com.saveup.api.transaction.dto.TransactionRequest;
 import com.saveup.api.transaction.dto.TransactionResponse;
@@ -84,6 +85,27 @@ public class TransactionController {
                         dtStart,
                         dtEnd,
                         type
+                )
+        );
+    }
+
+    @GetMapping("/report/summary/{walletId}")
+    public ResponseEntity<FinancialSummaryResponse> getFinancialSummary(
+            @PathVariable Long walletId,
+            Authentication authentication,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dtStart,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dtEnd
+    ) {
+        return ResponseEntity.ok(
+                transactionService.getFinancialSummary(
+                        walletId,
+                        authentication.getName(),
+                        dtStart,
+                        dtEnd
                 )
         );
     }
