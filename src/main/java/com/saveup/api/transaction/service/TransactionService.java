@@ -39,7 +39,7 @@ public class TransactionService {
     @Transactional
     public void deposit(Long walletId, BigDecimal amount, String description, String email, Long categoryId) {
 
-        Wallet wallet = walletRepository.findByIdAndUser_Email(walletId, email)
+        Wallet wallet = walletRepository.findByIdForUpdate(walletId, email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Wallet not found: " + walletId));
         Categories category = categoriesRepository.findById(categoryId)
@@ -61,7 +61,7 @@ public class TransactionService {
 
     @Transactional
     public void withdraw(Long walletId, BigDecimal amount, String description, String email, Long categoryId) {
-        Wallet wallet = walletRepository.findByIdAndUser_Email(walletId, email)
+        Wallet wallet = walletRepository.findByIdForUpdate(walletId, email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Wallet not        found: " + walletId));
         Categories category = categoriesRepository.findById(categoryId)
